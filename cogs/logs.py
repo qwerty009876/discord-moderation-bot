@@ -12,12 +12,10 @@ class Logs(commands.Cog):
         if channel:
             await channel.send(embed=embed)
 
-    # ── Вхід на сервер ────────────────────────────────────────────────────────
-
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
         embed = discord.Embed(
-            title="👋 Новий учасник",
+            title="👋 New user",
             color=discord.Color.green()
         )
         embed.set_author(
@@ -26,21 +24,19 @@ class Logs(commands.Cog):
         )
         embed.add_field(name="ID", value=member.id)
         embed.add_field(
-            name="Акаунт створено",
+            name="Account created",
             value=member.created_at.strftime("%d.%m.%Y")
         )
         embed.set_footer(
-            text=f"Учасників на сервері: {member.guild.member_count}"
+            text=f"Users on the server: {member.guild.member_count}"
         )
 
         await self.send_log(member.guild, embed)
 
-    # ── Вихід з сервера ───────────────────────────────────────────────────────
-
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member):
         embed = discord.Embed(
-            title="👋 Учасник покинув сервер",
+            title="👋 User has left the server.",
             color=discord.Color.red()
         )
         embed.set_author(
@@ -49,12 +45,10 @@ class Logs(commands.Cog):
         )
         embed.add_field(name="ID", value=member.id)
         embed.set_footer(
-            text=f"Учасників на сервері: {member.guild.member_count}"
+            text=f"Users on the server: {member.guild.member_count}"
         )
 
         await self.send_log(member.guild, embed)
-
-    # ── Видалене повідомлення ─────────────────────────────────────────────────
 
     @commands.Cog.listener()
     async def on_message_delete(self, message: discord.Message):
@@ -64,7 +58,7 @@ class Logs(commands.Cog):
             return
 
         embed = discord.Embed(
-            title="🗑 Повідомлення видалено",
+            title="🗑 Message deleted",
             color=discord.Color.red()
         )
         embed.set_author(
@@ -72,18 +66,16 @@ class Logs(commands.Cog):
             icon_url=message.author.display_avatar.url
         )
         embed.add_field(
-            name="Канал",
+            name="Channel",
             value=message.channel.mention
         )
         embed.add_field(
-            name="Вміст",
-            value=message.content[:1024] if message.content else "*(порожнє)*",
+            name="Contents",
+            value=message.content[:1024] if message.content else "*(empty)*",
             inline=False
         )
 
         await self.send_log(message.guild, embed)
-
-    # ── Відредаговане повідомлення ────────────────────────────────────────────
 
     @commands.Cog.listener()
     async def on_message_edit(self, before: discord.Message, after: discord.Message):
@@ -95,22 +87,22 @@ class Logs(commands.Cog):
             return
 
         embed = discord.Embed(
-            title="✏️ Повідомлення відредаговано",
+            title="✏️ Message edited",
             color=discord.Color.yellow()
         )
         embed.set_author(
             name=str(before.author),
             icon_url=before.author.display_avatar.url
         )
-        embed.add_field(name="Канал", value=before.channel.mention)
+        embed.add_field(name="Channel", value=before.channel.mention)
         embed.add_field(
-            name="До",
-            value=before.content[:512] if before.content else "*(порожнє)*",
+            name="Before",
+            value=before.content[:512] if before.content else "*(empty)*",
             inline=False
         )
         embed.add_field(
-            name="Після",
-            value=after.content[:512] if after.content else "*(порожнє)*",
+            name="After",
+            value=after.content[:512] if after.content else "*(empty)*",
             inline=False
         )
 

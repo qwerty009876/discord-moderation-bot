@@ -6,7 +6,6 @@ import logging
 from config import TOKEN
 from database import init_db
 
-# Налаштування логів в консоль
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
@@ -16,26 +15,23 @@ logger = logging.getLogger(__name__)
 
 class ModerationBot(commands.Bot):
     def __init__(self):
-        # Інтенти — дозволи бота на отримання певних подій
+
         intents = discord.Intents.default()
-        intents.message_content = True  # читати вміст повідомлень
-        intents.members = True          # бачити учасників сервера
-        intents.guilds = True           # бачити сервери
+        intents.message_content = True
+        intents.members = True
+        intents.guilds = True
 
         super().__init__(
             command_prefix="!",
             intents=intents,
-            help_command=None  # вимикаємо стандартну команду !help
+            help_command=None
         )
 
     async def setup_hook(self):
-        """Викликається при запуску бота — завантажуємо cogs"""
 
-        # Ініціалізуємо базу даних
         await init_db()
-        logger.info("База даних ініціалізована")
+        logger.info("Database has been initialized.")
 
-        # Завантажуємо всі cogs
         cogs = [
             "cogs.moderation",
             "cogs.antispam",
@@ -45,44 +41,38 @@ class ModerationBot(commands.Bot):
         for cog in cogs:
             try:
                 await self.load_extension(cog)
-                logger.info(f"✅ Завантажено: {cog}")
+                logger.info(f"✅ Loaded: {cog}")
             except Exception as e:
-                logger.error(f"❌ Помилка завантаження {cog}: {e}")
+                logger.error(f"❌ Download error {cog}: {e}")
 
-        # Синхронізуємо slash команди з Discord
         await self.tree.sync()
-        logger.info("Slash команди синхронізовані")
+        logger.info("Slash commands synchronized")
 
     async def on_ready(self):
-        """Викликається коли бот підключився до Discord"""
-        logger.info(f"Бот запущений як {self.user}")
-        logger.info(f"Підключено до {len(self.guilds)} серверів")
+        logger.info(f"The bot is launched as {self.user}")
+        logger.info(f"Connected to {len(self.guilds)} servers")
 
-        # Статус бота
         await self.change_presence(
             activity=discord.Activity(
                 type=discord.ActivityType.watching,
-                name=f"{len(self.guilds)} серверів | /help"
+                name=f"{len(self.guilds)} servers | /help"
             )
         )
 
     async def on_guild_join(self, guild: discord.Guild):
-        """Викликається коли бот доданий на новий сервер"""
-        logger.info(f"Доданий на сервер: {guild.name} ({guild.id})")
+        logger.info(f"Added to the server: {guild.name} ({guild.id})")
 
-        # Оновлюємо статус
         await self.change_presence(
             activity=discord.Activity(
                 type=discord.ActivityType.watching,
-                name=f"{len(self.guilds)} серверів | /help"
+                name=f"{len(self.guilds)} servers | /help"
             )
         )
 
     async def on_command_error(self, ctx, error):
-        """Глобальний обробник помилок"""
         if isinstance(error, commands.CommandNotFound):
             return
-        logger.error(f"Помилка команди: {error}")
+        logger.error(f"Command error: {error}")
 
 
 async def main():

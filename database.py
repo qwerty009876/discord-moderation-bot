@@ -6,7 +6,6 @@ DB_PATH = "moderation.db"
 async def init_db():
     async with aiosqlite.connect(DB_PATH) as db:
 
-        # Попередження
         await db.execute("""
             CREATE TABLE IF NOT EXISTS warnings (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,7 +17,6 @@ async def init_db():
             )
         """)
 
-        # Логи модерації
         await db.execute("""
             CREATE TABLE IF NOT EXISTS mod_logs (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,8 +31,6 @@ async def init_db():
 
         await db.commit()
 
-
-# ── Попередження ──────────────────────────────────────────────────────────────
 
 async def add_warning(user_id, guild_id, moderator_id, reason):
     async with aiosqlite.connect(DB_PATH) as db:
@@ -75,8 +71,6 @@ async def clear_warnings(user_id, guild_id):
         )
         await db.commit()
 
-
-# ── Логи ──────────────────────────────────────────────────────────────────────
 
 async def add_log(guild_id, action, moderator_id, target_id, reason=None):
     async with aiosqlite.connect(DB_PATH) as db:
