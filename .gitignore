@@ -1,19 +1,14 @@
-# Environment
 .env
-
-# Databasegit add .
 *.db
 *.sqlite3
-
-
-# Virtual environment
 venv/
 .venv/
 env/
-
-# PyCharm
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
